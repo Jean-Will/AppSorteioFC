@@ -11,6 +11,10 @@ import com.example.appsorteiofc.databinding.ActivityInscrevaBinding
 import com.example.appsorteiofc.databinding.ActivityMainBinding
 import kotlin.getValue
 
+import android.widget.Toast
+import android.content.Intent
+
+
 class activityCriarEquipa : AppCompatActivity() {
 
     private val binding by lazy { ActivityCriarEquipaBinding.inflate(layoutInflater) }
@@ -41,6 +45,46 @@ class activityCriarEquipa : AppCompatActivity() {
 
         binding.etQuantidade.doAfterTextChanged {
             atualizarContagem()
+        }
+
+        binding.btnGerarEquipas.setOnClickListener {
+            val quantidadePorEquipa = binding.etQuantidade.text.toString().toIntOrNull()
+
+            if (quantidadePorEquipa == null || quantidadePorEquipa <= 0) {
+                Toast.makeText(this, "Insere uma quantidade válida.", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            val linhas = binding.etParticipantes.text.toString().split("\n")
+
+            val listaNomes = ArrayList<String>()
+
+            for (linha in linhas) {
+                val nome = linha.trim()
+
+                if (nome.isNotEmpty()) {
+                    listaNomes.add(nome)
+                }
+            }
+
+            val totalAtual = listaNomes.size
+
+            val totalNecessario = quantidadePorEquipa * 2
+
+            if (totalAtual < totalNecessario) {
+                val faltam = totalNecessario - totalAtual
+                Toast.makeText(this, "Faltam $faltam jogadores.", Toast.LENGTH_SHORT).show()
+            } else if (totalAtual > totalNecessario) {
+                val sobram = totalAtual - totalNecessario
+                Toast.makeText(this, "Remove $sobram jogadores.", Toast.LENGTH_SHORT).show()
+            } else {
+                val intent = Intent(this, activityEqpGerada::class.java)
+
+                intent.putStringArrayListExtra("listaNomes", listaNomes)
+                intent.putExtra("quantidadePorEquipa", quantidadePorEquipa)
+
+                startActivity(intent)
+            }
         }
 
 // Mostra a contagem correta ao abrir a tela.

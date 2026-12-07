@@ -24,6 +24,6 @@ class activity_splash_boasVindas : AppCompatActivity() {
         handler.postDelayed({
             val i = Intent(this, activityCriarEquipa::class.java )
             startActivity(i)
-        }, 5000 )
+        }, 1500 )
     }
 }

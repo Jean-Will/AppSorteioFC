@@ -28,6 +28,6 @@ class activitySplash : AppCompatActivity() {
         handler.postDelayed({
             val i = Intent(this, MainActivity::class.java)
             startActivity(i)
-        }, 5000 )
+        }, 1500 )
     }
 }
