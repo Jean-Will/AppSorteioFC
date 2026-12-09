@@ -21,7 +21,7 @@ class activitySplash : AppCompatActivity() {
         }
 
         // CRIAR VARIVEL
-        // variavel handler usada para fazer um loop de 5 segundos
+        // variavel handler usada para fazer um loop de em segundos
         //antes de abrir a proxima view que a tela de LOGIN
 
         val handler = android.os.Handler(Looper.getMainLooper())

@@ -1,13 +1,13 @@
 package com.example.appsorteiofc
-
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.example.appsorteiofc.databinding.ActivityPartidaBinding
-
-import androidx.appcompat.app.AlertDialog
 
 class activityPartida : AppCompatActivity() {
 
@@ -21,13 +21,22 @@ class activityPartida : AppCompatActivity() {
     private val golosA = mutableListOf<Golo>()
     private val golosB = mutableListOf<Golo>()
 
+
+
+
+    private val splashGoloLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == RESULT_OK) {
+            escolherEquipaGolo()
+        }
+    }
+
     data class Golo(
         val equipa: String,
         val marcador: String,
         val assistencia: String? = null
     )
-
-
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -38,6 +47,9 @@ class activityPartida : AppCompatActivity() {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
+
+
+
 
         nomeA = intent.getStringExtra("nomeA") ?: "Equipa A"
         nomeB = intent.getStringExtra("nomeB") ?: "Equipa B"
@@ -54,7 +66,20 @@ class activityPartida : AppCompatActivity() {
         binding.tvJogadoresB.text = equipaB.joinToString("\n")
 
         binding.btnGolo.setOnClickListener {
-            escolherEquipaGolo()
+            val intent = Intent(this, activitySplashGolo::class.java)
+            splashGoloLauncher.launch(intent)
+        }
+
+        binding.btnTerminarPartida.setOnClickListener {
+            val intent = Intent(this, activityResultado::class.java)
+            intent.putExtra("nomeA", nomeA)
+            intent.putExtra("nomeB", nomeB)
+            intent.putExtra("local", local)
+            intent.putExtra("placarA", golosA.size)
+            intent.putExtra("placarB", golosB.size)
+            intent.putStringArrayListExtra("marcadoresA", ArrayList(golosA.map { it.marcador }))
+            intent.putStringArrayListExtra("marcadoresB", ArrayList(golosB.map { it.marcador }))
+            startActivity(intent)
         }
 
     }
@@ -89,5 +114,4 @@ class activityPartida : AppCompatActivity() {
         binding.tvPlacarA.text = golosA.size.toString()
         binding.tvPlacarB.text = golosB.size.toString()
     }
-
 }
